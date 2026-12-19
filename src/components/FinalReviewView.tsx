@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, FileDown, Printer, XCircle } from 'lucide-react';
+import { CheckCircle2, FileDown, XCircle } from 'lucide-react';
 import { Language } from '../types/academy';
 import { REVIEW_MCQ, REVIEW_TF } from '../data/finalReview';
 
@@ -29,50 +29,55 @@ const COPY = {
   right: { ar: 'صحيحة', en: 'correct' },
   reset: { ar: 'إعادة المحاولة', en: 'Try again' },
   showAll: { ar: 'إظهار كل الإجابات', en: 'Show all answers' },
-  printWith: { ar: 'طباعة مع الإجابات', en: 'Print with answers' },
-  printWithout: { ar: 'طباعة بدون إجابات', en: 'Print without answers' },
-  printHint: { ar: 'نسختان جاهزتان للطباعة على ورق A4', en: 'Two versions ready for A4 printing' },
+  downloadQ: { ar: 'تحميل ملف الأسئلة', en: 'Download questions PDF' },
+  downloadA: { ar: 'تحميل ملف الإجابة', en: 'Download answers PDF' },
+  printHint: { ar: 'ملفان جاهزان للطباعة على ورق A4', en: 'Two ready A4 PDF files' },
 };
 
 function t(x: { ar: string; en: string }, lang: Language) {
   return x[lang];
 }
 
-function buildPrintable(withAnswers: boolean) {
+function buildPrintable(withAnswers: boolean, lang: Language = 'ar') {
+  const ar = lang === 'ar';
+  const letters = ar ? LETTERS : ['A', 'B', 'C', 'D'];
   const rows: string[] = [];
-  rows.push('<h1>المراجعة النهائية</h1>');
-  rows.push('<p class="sub">مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات</p>');
-  rows.push('<h2>التدريبات ( صح / خطأ )</h2>');
-  rows.push('<p class="sub">ضع علامة صح (✔) أمام العبارة الصحيحة وعلامة خطأ (✘) أمام العبارة الخطأ:</p>');
+  rows.push(`<h1>${ar ? 'المراجعة النهائية' : 'Final Review'}</h1>`);
+  rows.push(`<p class="sub">${ar ? 'مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات' : 'First-term review — Grade 5 — Information & Communication Technology'}</p>`);
+  rows.push(`<h2>${ar ? 'التدريبات ( صح / خطأ )' : 'Exercises ( True / False )'}</h2>`);
+  rows.push(`<p class="sub">${t(COPY.tfIntro, lang)}</p>`);
   rows.push('<ul class="tf">');
   for (const item of REVIEW_TF) {
     const mark = withAnswers ? `<span class="ans">${item.answer ? '✔' : '✘'}</span>` : '<span class="ans blank">(&nbsp;&nbsp;&nbsp;)</span>';
-    rows.push(`<li><span class="num">${item.n}-</span><span class="body">${item.text} ${mark}</span></li>`);
+    const body = ar ? item.text : item.en;
+    rows.push(`<li><span class="num">${item.n}-</span><span class="body">${body} ${mark}</span></li>`);
   }
   rows.push('</ul>');
-  rows.push('<h2>اختر الإجابة الصحيحة مما يلي:</h2>');
+  rows.push(`<h2>${t(COPY.mcqIntro, lang)}</h2>`);
   rows.push('<ul class="mcq">');
   for (const item of REVIEW_MCQ) {
-    const opts = item.opts
-      .map((o, i) => `<div class="opt${withAnswers && i === item.answer ? ' right' : ''}">${LETTERS[i]} - ${o}</div>`)
+    const opts = (ar ? item.opts : item.optsEn)
+      .map((o, i) => `<div class="opt${withAnswers && i === item.answer ? ' right' : ''}">${letters[i]} - ${o}</div>`)
       .join('');
-    rows.push(`<li><span class="num">${item.n}-</span><span class="body"><div class="q">${item.q}</div>${opts}</span></li>`);
+    rows.push(`<li><span class="num">${item.n}-</span><span class="body"><div class="q">${ar ? item.q : item.en}</div>${opts}</span></li>`);
   }
   rows.push('</ul>');
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المراجعة النهائية</title>
+  return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${ar ? 'المراجعة النهائية' : 'Final Review'}</title>
 <style>
-  @page { size: A4; margin: 14mm 12mm; }
+  @page { size: A4; margin: 16mm 14mm; }
   * { box-sizing: border-box; }
-  body { font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; color: #111; background: #fff; margin: 0; font-size: 12pt; line-height: 1.7; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: ${ar ? '"Cairo", "Segoe UI", Tahoma, sans-serif' : '"Segoe UI", Arial, Helvetica, sans-serif'}; color: #111; background: #fff; margin: 0; font-size: 12pt; line-height: 1.7; }
   h1 { font-size: 20pt; text-align: center; margin: 0 0 4px; }
   .sub { text-align: center; font-size: 10.5pt; color: #333; margin: 0 0 14px; }
-  h2 { font-size: 14pt; margin: 16px 0 6px; border-bottom: 1.5px solid #111; padding-bottom: 3px; }
+  h2 { font-size: 14pt; margin: 16px 0 6px; padding-bottom: 3px; }
+  h2::after { content: ''; display: block; width: 45%; margin: 5px auto 0; border-bottom: 1.4pt solid #0f8a5f; }
   ul { list-style: none; padding: 0; margin: 0 0 8px; }
   li { margin-bottom: 7px; page-break-inside: avoid; }
   .tf li { font-size: 11.5pt; }
   .tf li, .mcq li { display: flex; gap: 9px; align-items: flex-start; }
   .num { flex: 0 0 auto; direction: ltr; font-weight: 700; }
-  .body { flex: 1 1 auto; }
+  .body { flex: 1 1 auto; min-width: 0; }
   .ans { font-weight: 700; }
   .ans.blank { letter-spacing: 2px; }
   .q { font-weight: 700; margin-bottom: 3px; }
@@ -81,6 +86,8 @@ function buildPrintable(withAnswers: boolean) {
   @media print { body { -webkit-print-color-adjust: exact; } }
 </style></head><body>${rows.join('')}</body></html>`;
 }
+
+(window as unknown as { __buildReviewPrintable?: (w: boolean, lang: Language) => string }).__buildReviewPrintable = buildPrintable;
 
 export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
   const [tab, setTab] = useState<'tf' | 'mcq'>('tf');
@@ -110,15 +117,6 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
     onSfx?.('click');
   };
 
-  const printVersion = (withAnswers: boolean) => {
-    const win = window.open('', '_blank');
-    if (!win) return;
-    win.document.write(buildPrintable(withAnswers));
-    win.document.close();
-    win.focus();
-    window.setTimeout(() => win.print(), 400);
-  };
-
   const btn = 'h-10 px-3 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-all';
 
   return (
@@ -130,12 +128,12 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
             <p className="text-xs sm:text-sm font-bold text-[#6e527a] mt-1">{t(COPY.sub, lang)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => printVersion(true)} className={`${btn} bg-[#7c52aa] text-white border-[#7c52aa]`}>
-              <Printer className="w-4 h-4" /> {t(COPY.printWith, lang)}
-            </button>
-            <button type="button" onClick={() => printVersion(false)} className={`${btn} bg-white text-[#2e1a28] border-[#2e1a28]/15`}>
-              <FileDown className="w-4 h-4" /> {t(COPY.printWithout, lang)}
-            </button>
+            <a href={`review-answers-${lang}.pdf`} download className={`${btn} bg-[#7c52aa] text-white border-[#7c52aa]`}>
+              <FileDown className="w-4 h-4" /> {t(COPY.downloadA, lang)}
+            </a>
+            <a href={`review-questions-${lang}.pdf`} download className={`${btn} bg-white text-[#2e1a28] border-[#2e1a28]/15`}>
+              <FileDown className="w-4 h-4" /> {t(COPY.downloadQ, lang)}
+            </a>
           </div>
         </div>
         <p className="text-[11px] font-bold text-[#8c6b80] mt-2">{t(COPY.printHint, lang)}</p>
@@ -187,7 +185,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
                 <li key={item.n} className="rounded-2xl border border-[#2e1a28]/10 p-3">
                   <div className="flex gap-2 items-start">
                     <span className="shrink-0 w-7 h-7 rounded-lg bg-[#f8eef8] text-[#7c52aa] text-xs font-black flex items-center justify-center">{item.n}</span>
-                    <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{item.text}</p>
+                    <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{lang === 'ar' ? item.text : item.en}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {[0, 1].map((v) => {
@@ -242,10 +240,10 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
                 <li key={item.n} className="rounded-2xl border border-[#2e1a28]/10 p-3">
                   <div className="flex gap-2 items-start">
                     <span className="shrink-0 w-7 h-7 rounded-lg bg-[#fdeaf3] text-[#c2207f] text-xs font-black flex items-center justify-center">{item.n}</span>
-                    <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{item.q}</p>
+                    <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{lang === 'ar' ? item.q : item.en}</p>
                   </div>
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                    {item.opts.map((opt, i) => {
+                    {(lang === 'ar' ? item.opts : item.optsEn).map((opt, i) => {
                       const selected = pickedValue === i;
                       const correct = show && i === item.answer;
                       const wrong = selected && show && i !== item.answer;
@@ -275,7 +273,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
                       {isRight ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                       {isRight
                         ? t(COPY.correct, lang)
-                        : `${t(COPY.correctAnswer, lang)}: ${LETTERS[item.answer]} - ${item.opts[item.answer]}`}
+                        : `${t(COPY.correctAnswer, lang)}: ${LETTERS[item.answer]} - ${(lang === 'ar' ? item.opts : item.optsEn)[item.answer]}`}
                     </p>
                   )}
                 </li>
