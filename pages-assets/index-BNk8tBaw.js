@@ -4248,7 +4248,7 @@ void main() {
   ul { list-style: none; padding: 0; margin: 0 0 8px; }
   li { margin-bottom: 7px; page-break-inside: avoid; }
   .tf li { font-size: 11.5pt; }
-  .num { display: inline-block; min-width: 2em; font-weight: 700; }
+  .num { display: inline-block; min-width: 2.1em; margin-inline-end: 5px; font-weight: 700; }
   .ans { font-weight: 700; }
   .ans.blank { letter-spacing: 2px; }
   .q { font-weight: 700; margin-bottom: 3px; }
