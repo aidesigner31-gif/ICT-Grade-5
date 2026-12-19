@@ -13,8 +13,8 @@ const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const COPY = {
   title: { ar: 'المراجعة النهائية', en: 'Final Review' },
   sub: {
-    ar: 'مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات — من إعداد / أميرة حسن',
-    en: 'First-term review — Grade 5 — Information & Communication Technology — prepared by Amira Hassan',
+    ar: 'مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات',
+    en: 'First-term review — Grade 5 — Information & Communication Technology',
   },
   tabTf: { ar: 'صح / خطأ', en: 'True / False' },
   tabMcq: { ar: 'اختيار من متعدد', en: 'Multiple choice' },
@@ -41,24 +41,24 @@ function t(x: { ar: string; en: string }, lang: Language) {
 function buildPrintable(withAnswers: boolean) {
   const rows: string[] = [];
   rows.push('<h1>المراجعة النهائية</h1>');
-  rows.push('<p class="sub">مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات — من إعداد / أميرة حسن</p>');
+  rows.push('<p class="sub">مراجعة الترم الأول — الصف الخامس — تكنولوجيا المعلومات والاتصالات</p>');
   rows.push('<h2>التدريبات ( صح / خطأ )</h2>');
   rows.push('<p class="sub">ضع علامة صح (✔) أمام العبارة الصحيحة وعلامة خطأ (✘) أمام العبارة الخطأ:</p>');
-  rows.push('<ol class="tf">');
+  rows.push('<ul class="tf">');
   for (const item of REVIEW_TF) {
     const mark = withAnswers ? `<span class="ans">${item.answer ? '✔' : '✘'}</span>` : '<span class="ans blank">(&nbsp;&nbsp;&nbsp;)</span>';
-    rows.push(`<li>${item.text} ${mark}</li>`);
+    rows.push(`<li><span class="num" dir="ltr">${item.n}.</span>${item.text} ${mark}</li>`);
   }
-  rows.push('</ol>');
+  rows.push('</ul>');
   rows.push('<h2>اختر الإجابة الصحيحة مما يلي:</h2>');
-  rows.push('<ol class="mcq">');
+  rows.push('<ul class="mcq">');
   for (const item of REVIEW_MCQ) {
     const opts = item.opts
       .map((o, i) => `<div class="opt${withAnswers && i === item.answer ? ' right' : ''}">${LETTERS[i]} - ${o}</div>`)
       .join('');
-    rows.push(`<li><div class="q">${item.q}</div>${opts}</li>`);
+    rows.push(`<li><div class="q"><span class="num" dir="ltr">${item.n}.</span>${item.q}</div>${opts}</li>`);
   }
-  rows.push('</ol>');
+  rows.push('</ul>');
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المراجعة النهائية</title>
 <style>
   @page { size: A4; margin: 14mm 12mm; }
@@ -67,13 +67,14 @@ function buildPrintable(withAnswers: boolean) {
   h1 { font-size: 20pt; text-align: center; margin: 0 0 4px; }
   .sub { text-align: center; font-size: 10.5pt; color: #333; margin: 0 0 14px; }
   h2 { font-size: 14pt; margin: 16px 0 6px; border-bottom: 1.5px solid #111; padding-bottom: 3px; }
-  ol { padding-inline-start: 22px; margin: 0 0 8px; }
+  ul { list-style: none; padding: 0; margin: 0 0 8px; }
   li { margin-bottom: 7px; page-break-inside: avoid; }
   .tf li { font-size: 11.5pt; }
+  .num { display: inline-block; min-width: 2em; font-weight: 700; }
   .ans { font-weight: 700; }
   .ans.blank { letter-spacing: 2px; }
   .q { font-weight: 700; margin-bottom: 3px; }
-  .opt { padding-inline-start: 10px; }
+  .opt { padding-inline-start: 2.2em; }
   .opt.right { font-weight: 700; text-decoration: underline; }
   @media print { body { -webkit-print-color-adjust: exact; } }
 </style></head><body>${rows.join('')}</body></html>`;
