@@ -47,7 +47,7 @@ function buildPrintable(withAnswers: boolean) {
   rows.push('<ul class="tf">');
   for (const item of REVIEW_TF) {
     const mark = withAnswers ? `<span class="ans">${item.answer ? '✔' : '✘'}</span>` : '<span class="ans blank">(&nbsp;&nbsp;&nbsp;)</span>';
-    rows.push(`<li><span class="num" dir="ltr">${item.n}.</span>${item.text} ${mark}</li>`);
+    rows.push(`<li><span class="num" dir="ltr">${item.n}-</span>${item.text} ${mark}</li>`);
   }
   rows.push('</ul>');
   rows.push('<h2>اختر الإجابة الصحيحة مما يلي:</h2>');
@@ -56,7 +56,7 @@ function buildPrintable(withAnswers: boolean) {
     const opts = item.opts
       .map((o, i) => `<div class="opt${withAnswers && i === item.answer ? ' right' : ''}">${LETTERS[i]} - ${o}</div>`)
       .join('');
-    rows.push(`<li><div class="q"><span class="num" dir="ltr">${item.n}.</span>${item.q}</div>${opts}</li>`);
+    rows.push(`<li><div class="q"><span class="num" dir="ltr">${item.n}-</span>${item.q}</div>${opts}</li>`);
   }
   rows.push('</ul>');
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المراجعة النهائية</title>
@@ -70,7 +70,7 @@ function buildPrintable(withAnswers: boolean) {
   ul { list-style: none; padding: 0; margin: 0 0 8px; }
   li { margin-bottom: 7px; page-break-inside: avoid; }
   .tf li { font-size: 11.5pt; }
-  .num { display: inline-block; min-width: 2.1em; margin-inline-end: 5px; font-weight: 700; }
+  .num { display: inline-block; min-width: 2.2em; margin-inline-end: 6px; font-weight: 700; }
   .ans { font-weight: 700; }
   .ans.blank { letter-spacing: 2px; }
   .q { font-weight: 700; margin-bottom: 3px; }
