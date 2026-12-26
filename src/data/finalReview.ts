@@ -4,7 +4,7 @@ export interface ReviewMcqItem { n: number; q: string; en: string; opts: string[
 export const REVIEW_TF: ReviewTfItem[] = [
   { n: 1, text: "تعتبر تحديد المشكلة هي الخطوة الأولى من خطوات اكتشاف المشكلات وحلها.", en: "Identifying the problem is the first step of discovering and solving problems.", answer: true },
   { n: 2, text: "أحد الحلول المقترحة لحل مشكلة بطء جهاز الكمبيوتر، هو التحقق من الاتصال بال Wi-Fi.", en: "One of the proposed solutions to solve the problem of a slow computer is checking the Wi-Fi connection.", answer: false },
-  { n: 3, text: "دراسة الحلول المقترحة هي الخطوة الثانية من خطوات اكتشاف المشكلات وحلها.", en: "Studying the proposed solutions is the second step of problem-solving steps.", answer: false },
+  { n: 3, text: "دراسة الحلول المقترحة هي الخطوة الثانية من خطوات اكتشاف المشكلات وحلها.", en: "Studying the proposed solutions is the second step of problem-solving steps.", answer: true },
   { n: 4, text: "التحقق من الاتصال بالـ Wi-Fi هي أحد الحلول المقترحة في حالة بطء محرك البحث.", en: "Checking the Wi-Fi connection is one of the proposed solutions in case the search engine is slow.", answer: true },
   { n: 5, text: "أحد الحلول المحتملة لانقطاع الإنترنت هو تغير سلك إيثرنت (Ethernet).", en: "One possible solution for internet interruption is changing the Ethernet cable.", answer: true },
   { n: 6, text: "إذا لم تتوصل إلى حل للمشكلة يمكنك إبلاغ معلمك أو الاستعانة بأحد أفراد أسرتك.", en: "If you cannot find a solution to the problem, you can tell your teacher or involve a member of your family.", answer: true },
